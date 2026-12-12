@@ -46,16 +46,31 @@ npm init -y
 > 💡 **`npm init -y`**: 이 폴더를 "Node 프로젝트"로 만드는 명령. `-y`는 질문을 전부 기본값으로 넘긴다는 뜻입니다.
 > 결과로 **`package.json`** 이 생깁니다 — 프로젝트 이름·버전·설치한 패키지 목록이 적히는 **명세서**입니다.
 
-만들어진 `warmup/package.json`을 열어 `"type": "module"` 한 줄을 추가하세요.
+만들어진 `warmup/package.json`을 열어 보면 **이미 `"type": "commonjs"` 줄이 들어 있습니다.**
+새 줄을 추가하지 말고, **그 값을 `"module"`로 고치세요.**
 
 ```json
 {
   "name": "warmup",
   "version": "1.0.0",
-  "type": "module",
-  "main": "index.js"
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module"
 }
 ```
+
+> ⚠️ **같은 키를 두 번 쓰면 안 됩니다.** JSON에 `"type"`이 두 개 있으면 **뒤에 나온 것이 이깁니다.**
+> 위에 `"type": "module"`을 추가하고 아래 `"type": "commonjs"`를 그대로 두면, 실제로는 commonjs로 동작해
+> Step 2부터 `Cannot use import statement outside a module` 오류가 납니다.
+>
+> 💡 `"scripts"`의 `test`는 `npm init`이 넣어준 **빈 껍데기**입니다. 일부러 오류를 내도록 되어 있으니 (`exit 1`)
+> `npm run test`는 실행할 필요가 없습니다. 테스트 도구는 Phase 9에서 붙입니다.
 
 - [ ] Step 1 완료: `warmup/package.json`이 있고 `"type": "module"`이 들어 있다
 
@@ -93,10 +108,17 @@ const sub = (a, b) => a - b; // 한 줄이면 return 생략 가능
 console.log(add(3, 4), sub(10, 3)); // 7 7
 
 // 5) 배열을 다루는 3대장 — Phase 4~7에서 계속 씁니다
-const names = items.map((it) => it.name); // 변환
-const low = items.filter((it) => it.qty < 20); // 걸러내기
-const total = items.reduce((sum, it) => sum + it.qty, 0); // 합치기
+//    괄호 안의 x는 "배열에서 하나씩 꺼낸 값"이고, 이름은 내가 정하는 것입니다.
+const names = items.map((x) => x.name); // 변환
+const low = items.filter((x) => x.qty < 20); // 걸러내기
+const total = items.reduce((sum, x) => sum + x.qty, 0); // 합치기
 console.log(names, low, total);
+
+// 아래 세 줄은 전부 똑같이 동작합니다 — 이름만 다를 뿐입니다
+const a1 = items.map((x) => x.name);
+const a2 = items.map((y) => y.name);
+const a3 = items.map((abcd) => abcd.name);
+console.log(a1, a2, a3);
 
 // 6) 구조 분해 — 객체에서 필요한 값만 꺼내기 (서버 코드에서 아주 자주 나옵니다)
 const { code, qty: itemQty } = item;
@@ -111,6 +133,18 @@ node 01_basics.js
 
 > 💡 **`console.log`**: 값을 터미널에 출력. 개발 중 "지금 값이 뭐지?"를 확인하는 **가장 많이 쓰는 도구**입니다.
 > 💡 6번의 `qty: itemQty`는 "꺼내면서 이름 바꾸기"입니다. 위에 이미 `qty` 변수가 있어서 이름을 바꿔 꺼냈습니다.
+
+> ⚠️ **헷갈리기 쉬운 것 — 화살표 함수 괄호 안의 이름은 "내가 짓는 이름"입니다.**
+> `items.map((x) => x.name)`에서 `x`는 JavaScript의 약속된 단어가 **아닙니다.**
+> "배열에서 하나씩 꺼낸 값을 앞으로 이 이름으로 부르겠다"고 **내가 정하는 것**이라, `x`든 `y`든 `banana`든 똑같이 동작합니다.
+>
+> | 이런 것은 **내가 짓는 이름** (바꿔도 됨) | 이런 것은 **JS가 정한 단어** (못 바꿈) |
+> |---|---|
+> | `x`, `item`, `sum` 같은 변수·매개변수 이름 | `const` `let` `function` `return` `import` |
+> | 내가 만든 함수 이름 (`add`, `findItem`) | `map` `filter` `reduce` `length` (배열이 가진 기능) |
+>
+> 인터넷 예제에 `it`, `el`, `v`, `_` 같은 짧은 이름이 자주 보이는데 전부 **그냥 줄여 쓴 이름**입니다.
+> 실제 업무 코드에서는 `item`, `user`처럼 **무엇인지 알 수 있는 이름**을 쓰는 게 좋습니다. 나중에 읽을 때 훨씬 편합니다.
 
 - [ ] Step 2 완료: 6개 결과가 모두 출력된다
 
@@ -303,6 +337,7 @@ node 04_express_server.js
 |---|---|
 | `EADDRINUSE` | 3000번 포트를 쓰는 서버가 이미 떠 있음 → 이전 터미널에서 `Ctrl + C` |
 | `Cannot use import statement outside a module` | `package.json`에 `"type": "module"`이 없음 (Step 1) |
+| 위와 같은데 `"type": "module"`을 분명히 넣었음 | `"type"`이 **두 번** 들어 있음. JSON은 **뒤의 값이 이김** → 아래쪽 `"type": "commonjs"` 줄을 삭제 |
 | `Promise { <pending> }` | `await`를 빠뜨림 |
 | `Cannot find module 'express'` | `warmup` 폴더에서 `npm install express`를 하지 않음 |
 | 브라우저가 계속 로딩 중 | `res.end()` 또는 `res.send()`를 빠뜨림 |
