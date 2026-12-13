@@ -193,13 +193,27 @@ console.log("2. 받은 값:", item); // Promise { <pending> } 가 찍힙니다
 
 ## Step 4. Node 기본 `http` 모듈로 서버 만들기
 
-`warmup/03_http_server.js`:
+### 🗺️ 먼저 큰 그림 — 이 코드가 하는 일
+
+```
+ 브라우저 ──요청(req)──▶ [ 내가 만든 서버 : 3000번 포트 ] ──응답(res)──▶ 브라우저
+                              │
+                              │  req.url(주소)을 보고 갈림길 선택
+                              ├─ "/"      → "안녕하세요" 글자      (200 성공)
+                              ├─ "/items" → 품목 목록 JSON         (200 성공)
+                              └─ 그 외     → "없는 주소" 에러 JSON (404 없음)
+```
+
+> 🏪 **비유**: 서버는 **가게 점원**입니다. 손님(브라우저)이 "○○ 주세요"(주소)라고 하면,
+> 점원은 메뉴판(if/else)을 보고 알맞은 물건(응답)을 건네줍니다. 메뉴에 없으면 "그런 건 없어요"(404).
+
+### ✍️ 코드 — `warmup/03_http_server.js`
 
 ```js
 import http from "node:http";
 
 const server = http.createServer((req, res) => {
-  console.log(req.method, req.url); // 들어온 요청을 터미널에 기록
+  console.log(req.method, req.url);
 
   if (req.url === "/" && req.method === "GET") {
     res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
@@ -207,7 +221,7 @@ const server = http.createServer((req, res) => {
   } else if (req.url === "/items" && req.method === "GET") {
     const items = [{ code: "AB1001", name: "검정 볼펜", qty: 120 }];
     res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
-    res.end(JSON.stringify(items)); // 객체 → JSON 글자로 바꿔서 보낸다
+    res.end(JSON.stringify(items));
   } else {
     res.writeHead(404, { "Content-Type": "application/json; charset=utf-8" });
     res.end(JSON.stringify({ error: { code: "NOT_FOUND", message: "없는 주소입니다." } }));
@@ -218,6 +232,73 @@ server.listen(3000, () => {
   console.log("http://localhost:3000 에서 실행 중");
 });
 ```
+
+### 🔍 코드 설명 — 위에서부터 4덩어리
+
+**① 도구 가져오기**
+```js
+import http from "node:http";
+```
+- Node.js에 **기본으로 들어 있는** 서버용 도구 상자(`http`)를 가져옵니다. `npm install`이 필요 없습니다.
+
+**② 서버 만들기**
+```js
+const server = http.createServer((req, res) => { ... });
+```
+- `createServer(함수)` = "요청이 들어올 **때마다** 이 함수를 실행해 줘"라고 등록하면서 서버를 만듭니다.
+- `req` (request, **요청**) : 브라우저가 보낸 정보 상자 — 어느 주소로(`req.url`), 어떤 방식으로(`req.method`) 왔는지
+- `res` (response, **응답**) : 브라우저에게 돌려줄 답장을 쓰는 도구
+- `console.log(req.method, req.url)` : 요청이 올 때마다 터미널에 `GET /items` 같은 기록을 찍습니다. (누가 뭘 요청했나 확인용)
+
+**③ 주소에 따라 갈림길 (= 라우팅)**
+```js
+if (...) { ... } else if (...) { ... } else { ... }
+```
+위에서부터 조건을 검사해 **처음 맞는 한 곳만** 실행합니다.
+- `===` : 두 값이 **완전히 같은지** 비교 / `&&` : "**그리고**" (양쪽 다 참이어야 함)
+
+| 갈림길 | 조건 | 하는 일 |
+|---|---|---|
+| ⓐ | 주소 `/` + GET | 헤더에 `200`(성공) + `text/plain`(그냥 글자) → 인사말 전송 |
+| ⓑ | 주소 `/items` + GET | `items` 배열을 만들고 → 헤더에 `200` + `application/json` → JSON으로 바꿔 전송 |
+| ⓒ | 그 외 전부 | 헤더에 `404`(없음) → 에러 JSON 전송 (`docs/22_API명세.md`의 에러 형식) |
+
+각 갈림길 안에서 쓰는 것:
+- `res.writeHead(상태코드, {헤더})` : 답장의 **머리말**. 결과 번호와 내용 종류를 적습니다. `charset=utf-8`은 한글이 안 깨지게 하는 설정입니다.
+- `res.end(내용)` : 답장 **본문을 보내고 끝냅니다.** ⚠️ 빠뜨리면 브라우저가 계속 기다리며 빙글빙글 돕니다.
+- `JSON.stringify(items)` : JS 배열/객체를 인터넷으로 보낼 수 있는 **JSON 글자**로 바꿉니다.
+- ⚠️ `items`는 ⓑ의 `{ }` 안에서 만들었으므로 **그 안에서만** 쓸 수 있습니다 (스코프). ⓐ에서 쓰면 `ReferenceError`가 납니다.
+
+**④ 서버 켜기**
+```js
+server.listen(3000, () => { ... });
+```
+- **3000번 포트**(방 번호)에서 요청을 기다리기 시작합니다. 켜지면 안내 문구를 한 번 찍습니다.
+- `Ctrl + C`로 끄기 전까지 계속 켜져 있습니다. 코드를 고치면 **껐다가 다시 실행**해야 반영됩니다.
+
+### 🎯 무엇을 이해해야 하나
+
+| ⭐ 꼭 이해 | 🔸 대충 알기 (외우지 않아도 됨) |
+|---|---|
+| 요청(`req`)이 오면 → 주소를 보고 → 응답(`res`)을 돌려준다 | `writeHead`의 정확한 문법 |
+| `if / else if / else`로 주소마다 다른 답 = **라우팅** | `Content-Type` 값의 종류 |
+| `res.end()`로 응답을 보내야 끝난다 | `JSON.stringify`의 동작 원리 |
+| `listen(3000)` = 3000번 포트에서 대기 | `import` 문법의 세부 규칙 |
+
+> 🎯 **지금 꼭 가져갈 것은 딱 하나**: "**요청이 오면 → 주소를 보고 → 응답을 돌려준다**"
+> `writeHead` 문법 같은 세부 사항은 외우지 않아도 됩니다. Step 6의 Express가 대부분 대신 해 줍니다.
+
+### 📚 이 Step에서 나온 용어
+
+| 용어 | 설명 |
+|---|---|
+| 요청(req) / 응답(res) | 브라우저가 서버에 보내는 것 / 서버가 돌려주는 것 |
+| 라우팅 | 주소(url)에 따라 실행할 코드를 나누는 것 |
+| GET | "조회해 주세요"라는 요청 방식. 브라우저 주소창에 치면 GET |
+| 상태 코드 | 결과 번호. `200` 성공 · `400` 잘못된 요청 · `404` 없음 · `500` 서버 오류 |
+| 헤더 (Content-Type) | 응답의 머리말. 내용이 글자(`text/plain`)인지 JSON(`application/json`)인지 알려줌 |
+| JSON.stringify | JS 객체 → JSON 글자로 변환 (반대는 `JSON.parse`) |
+| 스코프 | 변수가 살아있는 범위. `{ }` 안에서 만든 `const`는 그 밖에서 못 씀 |
 
 ```powershell
 node 03_http_server.js
@@ -271,7 +352,9 @@ npm install express
 > 💡 **`npm install`**: 남이 만든 패키지를 내려받아 `node_modules/` 폴더에 넣고, `package.json`에 목록을 적어둡니다.
 > `node_modules/`는 용량이 크고 언제든 다시 받을 수 있어 **Git에 올리지 않습니다** (이미 `.gitignore`에 들어 있습니다 🛡️).
 
-`warmup/04_express_server.js`:
+### ✍️ 코드 — `warmup/04_express_server.js`
+
+> Step 4와 **똑같은 일**을 하는 서버입니다. 코드가 얼마나 짧아지는지 비교해 보세요.
 
 ```js
 import express from "express";
@@ -294,6 +377,40 @@ app.listen(3000, () => {
   console.log("http://localhost:3000 에서 실행 중 (Express)");
 });
 ```
+
+### 🔍 코드 설명 — 위에서부터 5덩어리
+
+**① 도구 가져오기** — `import express from "express";`
+- 방금 `npm install`로 받은 Express를 가져옵니다.
+
+**② 서버 만들기** — `const app = express();`
+- Express 앱(= 서버)을 하나 만듭니다. 앞으로 `app`에 "이 주소엔 이렇게 답해"를 등록합니다.
+
+**③ 주소별 답 등록** — `app.get(주소, 함수)`
+- `app.get("/", ...)` = Step 4의 `if (req.url === "/" && req.method === "GET")`와 **같은 뜻**입니다.
+- `res.send("...")` : 헤더 설정 + 본문 전송 + 끝내기를 **한 번에** 해 줍니다.
+- `res.json([...])` : `Content-Type: application/json` + `JSON.stringify` + 전송을 **한 번에** 해 줍니다.
+
+**④ 나머지 전부 404** — `app.use(함수)`
+- `app.use`는 "모든 요청이 거쳐 가는" 함수를 등록합니다. **맨 아래**에 두면 위에서 안 걸린 **나머지 전부**를 담당합니다.
+- `res.status(404).json(...)` : 상태 코드를 404로 정하고, 이어서 JSON 본문을 보냅니다.
+
+**⑤ 서버 켜기** — `app.listen(3000, ...)`
+- Step 4의 `server.listen`과 같습니다.
+
+### 🔍 Step 4(http)와 나란히 보기
+
+| 하는 일 | Step 4 (`http`) | Step 6 (Express) |
+|---|---|---|
+| 서버 만들기 | `http.createServer((req, res) => {...})` | `express()` |
+| "/"에 GET이면 | `if (req.url === "/" && req.method === "GET")` | `app.get("/", ...)` |
+| 글자 응답 | `res.writeHead(200, {...})` + `res.end("...")` | `res.send("...")` |
+| JSON 응답 | 헤더 지정 + `JSON.stringify(...)` + `res.end(...)` | `res.json(...)` |
+| 404 처리 | 맨 끝 `else { ... }` | 맨 아래 `app.use(...)` |
+| 서버 켜기 | `server.listen(3000, ...)` | `app.listen(3000, ...)` |
+
+> ⚠️ **순서가 중요합니다.** Express는 **위에서부터** 등록된 순서대로 주소를 맞춰 봅니다.
+> 404 담당 `app.use(...)`를 맨 위로 올리면 모든 요청이 404가 됩니다. (한 번 일부러 해 보세요!)
 
 ```powershell
 node 04_express_server.js
