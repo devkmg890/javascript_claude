@@ -8,7 +8,7 @@ console.log(item);
 console.log(item["name"]);
 
 const items = [
-    {code:"AB1001", name:"검정볼펜", qty:120}
+   item
     ,{code:"AB1002", name:"복사지", qty:8}
 ]
 console.log(item.code);
@@ -29,6 +29,10 @@ console.log(total);
 
 console.log(names, low, total);
 
-const a1 = items.map((x) => x.name) 
-
+const a1 = items.map((x) => x.name) ;
+const a2 = items.map((y) => y.name);
 console.log(a1)
+
+const {code, qty : itemQty} = item;
+console.log(code, itemQty);
+
