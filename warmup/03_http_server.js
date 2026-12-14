@@ -15,8 +15,7 @@ const serverrr = http.createServer((req, res) => {
         res.end(JSON.stringify({Error : {code : "NOT_FOUND", message : "없는 주소입니다. "}}));
     }
 
-    }
-)
+});
 
 serverrr.listen(3000, () => {
   console.log("http://localhost:3000 에서 실행 중");

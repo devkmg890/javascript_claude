@@ -210,9 +210,9 @@ console.log("2. 받은 값:", item); // Promise { <pending> } 가 찍힙니다
 ### ✍️ 코드 — `warmup/03_http_server.js`
 
 ```js
-import http from "node:http";
+import httpTool from "node:http";
 
-const server = http.createServer((req, res) => {
+const server = httpTool.createServer((req, res) => {
   console.log(req.method, req.url);
 
   if (req.url === "/" && req.method === "GET") {
@@ -237,13 +237,36 @@ server.listen(3000, () => {
 
 **① 도구 가져오기**
 ```js
-import http from "node:http";
+import httpTool from "node:http";
 ```
-- Node.js에 **기본으로 들어 있는** 서버용 도구 상자(`http`)를 가져옵니다. `npm install`이 필요 없습니다.
+- Node.js에 **기본으로 들어 있는** 서버용 도구 상자를 가져옵니다. `npm install`이 필요 없습니다.
+
+> ⚠️ **`import` 한 줄에는 "내가 짓는 이름"과 "고정된 이름"이 섞여 있습니다.**
+>
+> ```
+> import  httpTool  from  "node:http";
+>         ▲ 내가 지음        ▲ 고정 (바꾸면 못 찾음)
+> ```
+>
+> | 부분 | 누가 정하나 | 바꿔도 되나 |
+> |---|---|---|
+> | `import` `from` | JavaScript가 정한 단어 | ❌ 철자 그대로 |
+> | `"node:http"` | 도구 상자의 **주소** (Node가 정함) | ❌ 바꾸면 못 찾음 |
+> | `httpTool` | **내가 짓는 이름** | ✅ `a`, `hp`, `서버도구` 전부 가능 |
+>
+> `httpTool` 자리에 무슨 이름을 쓰든 **아래에서 그 이름 그대로 쓰기만 하면** 똑같이 동작합니다.
+> ```js
+> import a from "node:http";
+> const server = a.createServer(...);
+> ```
+> 다만 `"node:http"`는 **주소**라서 절대 못 바꿉니다. 집 주소를 바꿔 적으면 택배가 안 오는 것과 같습니다.
+>
+> 인터넷 예제가 대부분 `import http from "node:http"`처럼 **둘을 같은 이름으로** 쓰기 때문에 헷갈리기 쉽습니다.
+> 그건 "이 도구 상자니까 같은 이름으로 부르자"는 **관습일 뿐**, 규칙이 아닙니다.
 
 **② 서버 만들기**
 ```js
-const server = http.createServer((req, res) => { ... });
+const server = httpTool.createServer((req, res) => { ... });
 ```
 - `createServer(함수)` = "요청이 들어올 **때마다** 이 함수를 실행해 줘"라고 등록하면서 서버를 만듭니다.
 - `req` (request, **요청**) : 브라우저가 보낸 정보 상자 — 어느 주소로(`req.url`), 어떤 방식으로(`req.method`) 왔는지
@@ -357,9 +380,9 @@ npm install express
 > Step 4와 **똑같은 일**을 하는 서버입니다. 코드가 얼마나 짧아지는지 비교해 보세요.
 
 ```js
-import express from "express";
+import expressTool from "express";
 
-const app = express();
+const app = expressTool();
 
 app.get("/", (req, res) => {
   res.send("안녕하세요, Express 서버입니다!");
@@ -380,10 +403,11 @@ app.listen(3000, () => {
 
 ### 🔍 코드 설명 — 위에서부터 5덩어리
 
-**① 도구 가져오기** — `import express from "express";`
+**① 도구 가져오기** — `import expressTool from "express";`
 - 방금 `npm install`로 받은 Express를 가져옵니다.
+- `expressTool`은 **내가 지은 이름**이고, `"express"`는 `npm install express`로 받은 **폴더 이름이라 고정**입니다. (Step 4의 ⚠️ 표 참고)
 
-**② 서버 만들기** — `const app = express();`
+**② 서버 만들기** — `const app = expressTool();`
 - Express 앱(= 서버)을 하나 만듭니다. 앞으로 `app`에 "이 주소엔 이렇게 답해"를 등록합니다.
 
 **③ 주소별 답 등록** — `app.get(주소, 함수)`
@@ -402,7 +426,7 @@ app.listen(3000, () => {
 
 | 하는 일 | Step 4 (`http`) | Step 6 (Express) |
 |---|---|---|
-| 서버 만들기 | `http.createServer((req, res) => {...})` | `express()` |
+| 서버 만들기 | `httpTool.createServer((req, res) => {...})` | `expressTool()` |
 | "/"에 GET이면 | `if (req.url === "/" && req.method === "GET")` | `app.get("/", ...)` |
 | 글자 응답 | `res.writeHead(200, {...})` + `res.end("...")` | `res.send("...")` |
 | JSON 응답 | 헤더 지정 + `JSON.stringify(...)` + `res.end(...)` | `res.json(...)` |
