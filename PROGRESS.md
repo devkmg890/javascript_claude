@@ -13,9 +13,10 @@
 
 ## ▶️ 다음 할 일
 1. Step 5(F12 Network 탭) 확인하고 Phase 3 마무리
-2. Phase 4 시작 — `services/erp-service` 생성, 품목 CRUD API + PostgreSQL 연결
-   - 그 전에 상의: 🤝 API 테스트 도구 (VS Code REST Client / Postman / Thunder Client)
-   - 설계 문서 `docs/21_DB설계.md`·`docs/22_API명세.md`가 그대로 코드가 됨
+2. **Phase 4 — 1부 가이드를 따라 하기**: `docs/phases/phase4_erp서비스.md` Step 1~7
+   - 프로젝트 생성 → DB·전용계정 생성 → `.env` 분리 → `GET /api/items`
+   - 막히면 터미널 메시지를 그대로 Claude에게 붙여넣기
+3. 1부가 끝나면 2부 가이드 작성 (등록 API, 정규식 검증, SQL 인젝션 실습, 트랜잭션)
 
 ## ✅ Phase 체크리스트
 - [x] Phase 0. 개발 환경 준비
@@ -35,6 +36,7 @@
 ## 🧭 결정 기록
 | 날짜 | 결정 | 이유 |
 |---|---|---|
+| 2026-12-14 | API 테스트 도구: **VS Code REST Client** 확장 | 요청을 `.http` 파일에 글로 적어 **Git에 같이 올라감**(설계 문서와 함께 남음). 가입·별도 설치 불필요 |
 | 2026-12-14 | 예제에서 **"내가 짓는 이름"과 "고정된 단어"를 같은 철자로 쓰지 않는다** (`import express from "express"` ❌ → `import expressTool from "express"` ✅) | 사용자 피드백 — 어디까지가 문법이고 어디부터가 내 마음대로인지 구분이 안 됨. CLAUDE.md에도 규칙 기록 |
 | 2026-12-13 | 실습 가이드 MD의 예제 코드는 **주석 없이 깔끔하게**, 설명은 **코드 블록 아래**에 덩어리별로(흐름 그림 + 풀이 + 꼭 이해할 것 구분). 사용자가 작성한 코드 파일에는 주석을 넣지 않는다 | 사용자 요청 — 초보라 설명이 필요하지만, 코드 안 주석은 복잡해서 읽기 어려움 (Phase 3 Step 4·6부터 적용) |
 | 2026-11-14 | 언어: JavaScript (Node.js v24) | 사용자 요청 — JS로 전 과정 학습 |
@@ -72,7 +74,7 @@
 - [x] (Phase 1) ERP 모듈 선정 → 재고관리 → 사용자관리
 - [x] (Phase 2) 다이어그램 도구 → Mermaid / DB 접근 → 순수 SQL 먼저
 - [x] (Phase 2) auth-service 배치 → erp와 같은 앱 서버(서버2)
-- [ ] (Phase 4) API 테스트 도구
+- [x] (Phase 4) API 테스트 도구 → VS Code REST Client
 - [ ] (Phase 4) 입력 검증 방식: 정규식 직접 작성 → 라이브러리(zod 등) 교체 시점
 - [ ] (Phase 5) 회원가입 방식 (공개 가입 vs 관리자 생성)
 - [ ] (Phase 6) 여러 서비스 동시 실행 도구
