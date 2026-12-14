@@ -4,18 +4,18 @@
 > 한 단계를 마칠 때마다 이 파일을 갱신합니다.
 
 ## 📍 현재 위치
-- **Phase 3. Node.js 기초 워밍업** — 실습 가이드 작성 완료, **사용자가 따라 할 차례**
+- **Phase 3. Node.js 기초 워밍업** — 실습 거의 완료
   - 가이드: `docs/phases/phase3_Node기초.md` (Step 1~7)
-  - 연습장 폴더: `warmup/` (Phase 3 전용, 나중에 지워도 됨)
+  - 연습 코드: `warmup/01_basics.js`, `02_async.js`, `03_http_server.js`, `04_express_server.js` (커밋 완료)
+  - 남은 것: **Step 5 — F12 Network 탭으로 요청/응답 관찰** (1분이면 됨)
   - ✅ Phase 0~2 완료 (환경 준비 · 기획서 · 설계 문서 4종)
-- 마지막 업데이트: 2026-11-30
+- 마지막 업데이트: 2026-12-14
 
 ## ▶️ 다음 할 일
-1. `docs/phases/phase3_Node기초.md`의 Step 1~7을 직접 따라 하기
-   - 막히면 터미널 메시지를 그대로 Claude에게 붙여넣기
-2. 완료 조건 4개를 모두 확인한 뒤 `warmup/` 커밋
-3. Phase 4 시작 — `services/erp-service` 생성, 품목 CRUD API + PostgreSQL 연결
+1. Step 5(F12 Network 탭) 확인하고 Phase 3 마무리
+2. Phase 4 시작 — `services/erp-service` 생성, 품목 CRUD API + PostgreSQL 연결
    - 그 전에 상의: 🤝 API 테스트 도구 (VS Code REST Client / Postman / Thunder Client)
+   - 설계 문서 `docs/21_DB설계.md`·`docs/22_API명세.md`가 그대로 코드가 됨
 
 ## ✅ Phase 체크리스트
 - [x] Phase 0. 개발 환경 준비
@@ -35,6 +35,7 @@
 ## 🧭 결정 기록
 | 날짜 | 결정 | 이유 |
 |---|---|---|
+| 2026-12-14 | 예제에서 **"내가 짓는 이름"과 "고정된 단어"를 같은 철자로 쓰지 않는다** (`import express from "express"` ❌ → `import expressTool from "express"` ✅) | 사용자 피드백 — 어디까지가 문법이고 어디부터가 내 마음대로인지 구분이 안 됨. CLAUDE.md에도 규칙 기록 |
 | 2026-12-13 | 실습 가이드 MD의 예제 코드는 **주석 없이 깔끔하게**, 설명은 **코드 블록 아래**에 덩어리별로(흐름 그림 + 풀이 + 꼭 이해할 것 구분). 사용자가 작성한 코드 파일에는 주석을 넣지 않는다 | 사용자 요청 — 초보라 설명이 필요하지만, 코드 안 주석은 복잡해서 읽기 어려움 (Phase 3 Step 4·6부터 적용) |
 | 2026-11-14 | 언어: JavaScript (Node.js v24) | 사용자 요청 — JS로 전 과정 학습 |
 | 2026-11-14 | 프론트엔드: 처음부터 React (Vite) | 사용자 선택 |

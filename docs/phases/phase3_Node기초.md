@@ -467,16 +467,19 @@ node 04_express_server.js
 
 ## ✅ Phase 3 완료 조건
 
-- [ ] `node 01_basics.js`, `02_async.js`가 의도대로 출력된다
-- [ ] `http://localhost:3000` 접속 시 **직접 만든 응답**이 보인다
-- [ ] 같은 서버를 Express로 다시 만들어 차이를 비교했다
+- [x] `node 01_basics.js`, `02_async.js`가 의도대로 출력된다
+- [x] `http://localhost:3000` 접속 시 **직접 만든 응답**이 보인다
+- [x] 같은 서버를 Express로 다시 만들어 차이를 비교했다
 - [ ] F12 Network 탭에서 상태 코드·응답 본문을 읽을 수 있다
 
 ## 🧰 막혔을 때
 
 | 증상 | 원인 / 해결 |
 |---|---|
-| `EADDRINUSE` | 3000번 포트를 쓰는 서버가 이미 떠 있음 → 이전 터미널에서 `Ctrl + C` |
+| `EADDRINUSE` | 3000번 포트를 쓰는 서버가 **이미 떠 있음** → 그냥 브라우저를 새로고침하면 됨. 끄려면 그 터미널에서 `Ctrl + C` |
+| 브라우저에 `ERR_CONNECTION_REFUSED` | 위와 **반대** — 서버가 꺼져 있음 → `node 파일명`으로 켜기. 터미널이 멈춘 것처럼 보이는 게 **정상**(요청 대기 중) |
+| 터미널을 닫았는데 서버가 안 꺼짐 | `netstat -ano \| Select-String ":3000.*LISTENING"` → 맨 오른쪽 PID 확인 → `taskkill /PID 번호 /F` |
+| VS Code에서 F5(디버그)를 눌러도 아무 일이 없음 | `.vscode/launch.json`이 Node 실행 설정이 아님 → 터미널에서 `node 파일명`으로 실행 |
 | `Cannot use import statement outside a module` | `package.json`에 `"type": "module"`이 없음 (Step 1) |
 | 위와 같은데 `"type": "module"`을 분명히 넣었음 | `"type"`이 **두 번** 들어 있음. JSON은 **뒤의 값이 이김** → 아래쪽 `"type": "commonjs"` 줄을 삭제 |
 | `Promise { <pending> }` | `await`를 빠뜨림 |
